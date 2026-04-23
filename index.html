@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Statistika - Belajar Seru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600&display=swap');
+        
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .btn-interact {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-interact:hover {
+            transform: scale(1.05);
+        }
+
+        .music-visualizer {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 20px;
+        }
+
+        .bar {
+            width: 4px;
+            height: 100%;
+            background: #4f46e5;
+            border-radius: 2px;
+            animation: bounce 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { height: 4px; }
+            to { height: 20px; }
+        }
+
+        .paused .bar {
+            animation-play-state: paused !important;
+            height: 4px !important;
+        }
+
+        .error-ring {
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.4);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center">
+
+    <div class="max-w-4xl w-full">
+        <!-- Bagian Header -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <h1 class="text-white text-4xl title-font tracking-wider text-center md:text-left drop-shadow-lg">
+                Petualangan Statistika 📊
+            </h1>
+            
+            <!-- Kontroler Pemutar Musik -->
+            <div id="musicController" class="bg-white/90 p-4 rounded-full flex items-center gap-4 shadow-lg border-2 border-indigo-200">
+                <div id="visualizer" class="music-visualizer paused">
+                    <div class="bar" style="animation-delay: 0.1s"></div>
+                    <div class="bar" style="animation-delay: 0.3s"></div>
+                    <div class="bar" style="animation-delay: 0.2s"></div>
+                    <div class="bar" style="animation-delay: 0.4s"></div>
+                </div>
+                <div class="flex flex-col">
+                    <span id="statusLabel" class="text-xs font-bold text-indigo-800 uppercase tracking-tighter">Status Musik:</span>
+                    <span id="musicTitle" class="text-sm font-semibold text-gray-700 truncate w-32">Just Let Me Be The Median</span>
+                </div>
+                <button id="playPauseBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-full btn-interact focus:outline-none">
+                    <svg id="playIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"></path></svg>
+                    <svg id="pauseIcon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Konten Utama -->
+        <div class="card p-6 md:p-10">
+            <div id="gameScreen" class="space-y-6">
+                <div id="intro">
+                    <h2 class="text-2xl font-bold text-indigo-900 mb-4">Level 1: Mencari Sang Median</h2>
+                    <p class="text-gray-600 mb-6 text-lg leading-relaxed">
+                        Urutkan data dari yang terkecil ke terbesar, lalu temukan nilai yang berada tepat di tengah (Median)!
+                    </p>
+                    
+                    <div class="bg-indigo-50 p-6 rounded-2xl border-2 border-dashed border-indigo-200 text-center">
+                        <span class="text-sm text-indigo-500 font-bold block mb-2">DATA MASUK:</span>
+                        <div id="dataNumbers" class="text-3xl font-bold text-indigo-800 flex flex-wrap justify-center gap-4">
+                            <!-- JS akan mengisi ini -->
+                        </div>
+                    </div>
+
+                    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <label class="block font-bold text-gray-700">Urutkan Data (Gunakan koma):</label>
+                            <input type="text" id="sortedInput" placeholder="Contoh: 5, 8, 12..." class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-indigo-500 outline-none transition">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block font-bold text-gray-700">Nilai Median:</label>
+                            <input type="number" id="medianInput" placeholder="?" class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-indigo-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <button onclick="checkAnswer()" class="w-full mt-8 bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-xl text-xl shadow-lg btn-interact">
+                        Cek Jawaban Saya! 🚀
+                    </button>
+                </div>
+
+                <div id="messageBox" class="hidden p-4 rounded-xl text-center font-bold"></div>
+            </div>
+        </div>
+
+        <p class="text-white/70 text-center mt-6 text-sm italic">
+            Klik tombol play di atas untuk mendengarkan musik pengiring belajar: Just Let Me Be The Median.
+        </p>
+    </div>
+
+    <!-- Elemen Audio dengan tautan MP3 dari GitHub -->
+    <audio id="bgMusic" loop preload="auto" crossorigin="anonymous">
+        <source src="https://github.com/farhankamali107-prog/Music-game-statistik/raw/refs/heads/main/Just_Let_Me_Be_The_Median.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const audio = document.getElementById('bgMusic');
+        const playBtn = document.getElementById('playPauseBtn');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const visualizer = document.getElementById('visualizer');
+        const messageBox = document.getElementById('messageBox');
+        const statusLabel = document.getElementById('statusLabel');
+        const musicController = document.getElementById('musicController');
+
+        // Manajemen Status Game
+        let currentData = [12, 5, 8, 20, 15];
+        let sortedData = [...currentData].sort((a, b) => a - b);
+        let correctMedian = sortedData[Math.floor(sortedData.length / 2)];
+        
+        // Flag untuk transisi agar tidak terjadi error play/pause tabrakan
+        let isTransitioning = false;
+
+        function initGame() {
+            const container = document.getElementById('dataNumbers');
+            container.innerHTML = '';
+            currentData.forEach(num => {
+                const span = document.createElement('span');
+                span.className = 'bg-white px-4 py-2 rounded-lg shadow-sm border border-indigo-100 transform transition hover:scale-110 cursor-default';
+                span.innerText = num;
+                container.appendChild(span);
+            });
+            statusLabel.innerText = "Siap:";
+        }
+
+        // Fungsi toggle musik dengan penanganan asinkron (async/await)
+        async function toggleMusic() {
+            if (isTransitioning) return;
+            
+            isTransitioning = true;
+            
+            if (audio.paused) {
+                try {
+                    statusLabel.innerText = "Memuat...";
+                    // Tunggu hingga browser benar-benar memulai pemutaran
+                    await audio.play();
+                    
+                    // Update UI jika berhasil
+                    statusLabel.innerText = "Memutar:";
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                    visualizer.classList.remove('paused');
+                    musicController.classList.remove('error-ring');
+                } catch (error) {
+                    console.error("Gagal memutar audio:", error);
+                    statusLabel.innerText = "Gagal!";
+                    musicController.classList.add('error-ring');
+                }
+            } else {
+                try {
+                    audio.pause();
+                    statusLabel.innerText = "Berhenti:";
+                    playIcon.classList.remove('hidden');
+                    pauseIcon.classList.add('hidden');
+                    visualizer.classList.add('paused');
+                } catch (error) {
+                    console.error("Gagal menjeda audio:", error);
+                }
+            }
+            
+            isTransitioning = false;
+        }
+
+        playBtn.addEventListener('click', toggleMusic);
+
+        // Pantau jika ada masalah pada file (link rusak, dsb)
+        audio.addEventListener('error', () => {
+            statusLabel.innerText = "Error File!";
+            musicController.classList.add('error-ring');
+            console.error("Sumber audio tidak dapat diakses.");
+        });
+
+        function checkAnswer() {
+            const sortedVal = document.getElementById('sortedInput').value;
+            const userSorted = sortedVal.split(/[, ]+/).filter(x => x !== "").map(n => parseInt(n.trim()));
+            const userMedian = parseInt(document.getElementById('medianInput').value);
+
+            const isSortedCorrect = JSON.stringify(userSorted) === JSON.stringify(sortedData);
+            const isMedianCorrect = userMedian === correctMedian;
+
+            messageBox.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+
+            if (isSortedCorrect && isMedianCorrect) {
+                messageBox.innerText = "Luar Biasa! 🎉 Kamu berhasil menemukan Median dengan benar!";
+                messageBox.classList.add('bg-green-100', 'text-green-700');
+                triggerConfetti();
+            } else if (!isSortedCorrect) {
+                messageBox.innerText = "Ups! Cek lagi urutan angkamu (dari terkecil ke terbesar).";
+                messageBox.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                messageBox.innerText = "Urutan sudah benar, tapi median-nya salah. Median adalah nilai tengah!";
+                messageBox.classList.add('bg-red-100', 'text-red-700');
+            }
+        }
+
+        function triggerConfetti() {
+            const colors = ['#667eea', '#764ba2', '#48bb78', '#ecc94b'];
+            for(let i=0; i<40; i++) {
+                const conf = document.createElement('div');
+                conf.style.position = 'fixed';
+                conf.style.width = Math.random() * 8 + 4 + 'px';
+                conf.style.height = Math.random() * 8 + 4 + 'px';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = '-10px';
+                conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                conf.style.zIndex = '100';
+                document.body.appendChild(conf);
+
+                const animation = conf.animate([
+                    { transform: 'translateY(0) rotate(0)', opacity: 1 },
+                    { transform: `translateY(100vh) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: 2000 + Math.random() * 2000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+                });
+
+                animation.onfinish = () => conf.remove();
+            }
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
